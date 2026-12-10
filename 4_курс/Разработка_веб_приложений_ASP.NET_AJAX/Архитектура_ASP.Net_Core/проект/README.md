@@ -24,7 +24,7 @@ dotnet run --urls "http://localhost:5080"
 
 ## Запуск без установленного .NET (через Docker)
 
-Из папки `Практическая-работа-2`:
+Из папки с этим README:
 
 ```bash
 docker run --rm -it -p 5080:5000 \

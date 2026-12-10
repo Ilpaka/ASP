@@ -25,7 +25,7 @@
 ## Запуск без Windows (Docker + Mono/XSP)
 
 На машине без Visual Studio приложение можно поднять кросс-платформенно через
-Mono и веб-сервер XSP. Из папки `Практическая-работа-1`:
+Mono и веб-сервер XSP. Из папки с этим README:
 
 ```bash
 docker run --rm -v "$PWD":/app -w /app -p 9000:9000 mono:6.12 bash -c '

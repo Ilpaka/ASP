@@ -12,3 +12,8 @@
 
 # macOS
 .DS_Store
+
+# Local SQLite data
+*.db
+*.db-shm
+*.db-wal
