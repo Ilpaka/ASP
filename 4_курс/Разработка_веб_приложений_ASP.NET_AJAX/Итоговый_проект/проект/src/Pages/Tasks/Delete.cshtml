@@ -1,0 +1,23 @@
+@page "{id}"
+@model Kanban.Pages.Tasks.DeleteModel
+@{
+    ViewData["Title"] = "Удаление задачи";
+}
+<section class="site-panel site-panel-narrow">
+    <a class="site-link" asp-page="/Tasks/Details" asp-route-id="@Model.Item.Id">Вернуться к задаче</a>
+    <h1>Удалить @Model.Item.Key?</h1>
+    <p class="site-task-description">@Model.Item.Title</p>
+    <p>Комментарии к задаче тоже будут удалены.</p>
+    <form method="post" class="site-form" asp-page="/Tasks/Delete" asp-route-id="@Model.Item.Id">
+        <div asp-validation-summary="All"></div>
+        @if (Model.CanSubmit)
+        {
+            <input asp-for="Version" type="hidden" />
+            <button type="submit" class="site-button site-button-danger">Удалить задачу</button>
+        }
+    </form>
+    @if (Model.CanReload)
+    {
+        <a class="site-button site-button-secondary" asp-page="/Tasks/Delete" asp-route-id="@Model.Item.Id">Загрузить текущую версию</a>
+    }
+</section>

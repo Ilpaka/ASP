@@ -1,0 +1,83 @@
+@using Kanban.Data
+@using Microsoft.AspNetCore.Antiforgery
+@using Microsoft.AspNetCore.Identity
+@inject IAntiforgery Antiforgery
+@inject UserManager<AppUser> UserManager
+@{
+    var boardPage = Equals(ViewContext.RouteData.Values["page"], "/Board");
+    var user = !boardPage && User.Identity?.IsAuthenticated == true
+        ? await UserManager.GetUserAsync(User)
+        : null;
+    var requestToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    var title = ViewData["Title"] as string ?? "Рабочее пространство";
+}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="@requestToken" />
+    <title>@title · Трек</title>
+    <link rel="icon" href="~/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/app.css" asp-append-version="true" />
+    @if (!boardPage)
+    {
+        <link rel="stylesheet" href="~/account.css" asp-append-version="true" />
+    }
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="@(boardPage ? "board-page" : "site-page")">
+    @if (!boardPage)
+    {
+        <a class="skip-link" href="#main">К содержанию</a>
+    }
+    @if (IsSectionDefined("Header"))
+    {
+        @await RenderSectionAsync("Header")
+    }
+    else
+    {
+        <header class="topbar site-header">
+            <a class="brand site-brand" asp-page="/Index">
+                <img src="~/mark.svg" alt="" width="28" height="28" />
+                <span>Трек<span class="brand-period">.</span></span>
+            </a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                @if (user is not null)
+                {
+                    <a asp-page="/Board">Доска</a>
+                    <a asp-page="/Boards">Проекты и задачи</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-page="/Admin">Администрирование</a>
+                    }
+                    <a asp-page="/Account/Profile">@user.Name</a>
+                    <form method="post" asp-page="/Account/Logout">
+                        <button class="site-nav-button" type="submit">Выйти</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-page="/Account/Login">Войти</a>
+                    <a asp-page="/Account/Register">Зарегистрироваться</a>
+                }
+            </nav>
+        </header>
+    }
+    @if (boardPage)
+    {
+        @RenderBody()
+    }
+    else
+    {
+        <main class="site-main" id="main">
+            @RenderBody()
+        </main>
+    }
+    <footer class="site-footer @(boardPage ? "board-footer" : null)">
+        <span>Трек</span>
+        <a href="~/swagger">API</a>
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,12 @@
+services:
+  kanban:
+    build:
+      context: ./4_курс/Разработка_веб_приложений_ASP.NET_AJAX/Итоговый_проект/проект
+    ports:
+      - "127.0.0.1:${KANBAN_PORT:-5180}:8080"
+    volumes:
+      - kanban-data:/data
+    restart: unless-stopped
+
+volumes:
+  kanban-data:

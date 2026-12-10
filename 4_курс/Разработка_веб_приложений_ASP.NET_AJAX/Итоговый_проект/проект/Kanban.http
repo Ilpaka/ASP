@@ -1,0 +1,131 @@
+# Трек — REST API
+
+# VS Code REST Client. Запустите запрос login, затем выполняйте CRUD сверху вниз.
+# Можно подставить другой URL и учётную запись в переменных файла.
+@host = http://localhost:5180
+@email = demo@kanban.local
+@password = KanbanDemo42!
+@boardId = orbita-product
+
+### Вход и получение токена
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### v1 — список задач
+GET {{host}}/api/v1/issues
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### v1 — создание задачи
+# @name createV1
+POST {{host}}/api/v1/issues
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{
+  "boardId": "{{boardId}}",
+  "title": "Проверка API v1",
+  "description": "Задача из Kanban.http",
+  "status": "todo",
+  "priority": "medium",
+  "type": "task"
+}
+
+### v1 — получение созданной задачи
+GET {{host}}/api/v1/issues/{{createV1.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### v1 — обновление задачи
+PUT {{host}}/api/v1/issues/{{createV1.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+If-Match: "{{createV1.response.body.$.version}}"
+Content-Type: application/json
+
+{
+  "title": "Проверка API v1 завершена",
+  "description": "Описание можно изменить через PUT",
+  "status": "done",
+  "priority": "low",
+  "type": "task"
+}
+
+### v1 — получение версии после обновления
+# @name updatedV1
+GET {{host}}/api/v1/issues/{{createV1.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### v1 — удаление задачи вместе с комментариями
+DELETE {{host}}/api/v1/issues/{{createV1.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+If-Match: "{{updatedV1.response.body.$.version}}"
+
+### v2 — список задач с исполнителем и спринтом
+GET {{host}}/api/v2/issues
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### v2 — создание задачи
+# @name createV2
+POST {{host}}/api/v2/issues
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{
+  "boardId": "{{boardId}}",
+  "title": "Проверка API v2",
+  "description": "Задача из Kanban.http",
+  "status": "todo",
+  "priority": "high",
+  "type": "bug"
+}
+
+### v2 — получение задачи с исполнителем и спринтом
+GET {{host}}/api/v2/issues/{{createV2.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Вход второго пользователя для проверки доступа
+# @name loginMember
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "member@kanban.local",
+  "password": "KanbanMember42!"
+}
+
+### Попытка открыть чужую задачу — 403
+GET {{host}}/api/v2/issues/{{createV2.response.body.$.id}}
+Authorization: Bearer {{loginMember.response.body.$.accessToken}}
+
+### v2 — обновление задачи
+PUT {{host}}/api/v2/issues/{{createV2.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+If-Match: "{{createV2.response.body.$.version}}"
+Content-Type: application/json
+
+{
+  "title": "Проверка API v2 завершена",
+  "description": "Задача обновлена",
+  "status": "review",
+  "priority": "high",
+  "type": "bug"
+}
+
+### v2 — получение версии после обновления
+# @name updatedV2
+GET {{host}}/api/v2/issues/{{createV2.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### v2 — удаление задачи вместе с комментариями
+DELETE {{host}}/api/v2/issues/{{createV2.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+If-Match: "{{updatedV2.response.body.$.version}}"
+
+### Без токена — 401
+GET {{host}}/api/v2/issues

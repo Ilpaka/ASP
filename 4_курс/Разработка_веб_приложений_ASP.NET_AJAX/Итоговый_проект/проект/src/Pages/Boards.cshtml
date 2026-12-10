@@ -1,0 +1,59 @@
+@page
+@model Kanban.Pages.BoardsModel
+@{
+    ViewData["Title"] = "Проекты и задачи";
+}
+<section class="site-panel">
+    <h1>Проекты и задачи</h1>
+    @if (Model.Projects.Count == 0)
+    {
+        <p>У вас пока нет проектов. Создайте проект на доске.</p>
+        <a class="site-button" asp-page="/Board">Открыть доску</a>
+    }
+    @foreach (var project in Model.Projects)
+    {
+        <section class="site-project">
+            <h2>@project.Name</h2>
+            @if (!string.IsNullOrWhiteSpace(project.Description))
+            {
+                <p>@project.Description</p>
+            }
+            @foreach (var board in project.Boards.OrderBy(board => board.Name))
+            {
+                <h3><a class="site-link" asp-page="/Board" asp-route-id="@board.Id">@board.Name</a></h3>
+                @if (board.Tasks.Count == 0)
+                {
+                    <p>На доске пока нет задач.</p>
+                }
+                else
+                {
+                    <div class="site-table-scroll">
+                        <table class="site-table">
+                            <thead>
+                                <tr><th scope="col">Задача</th><th scope="col">Статус</th><th scope="col">Действия</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in board.Tasks.OrderBy(task => task.Key).ThenBy(task => task.Id))
+                                {
+                                    <tr>
+                                        <td><a asp-page="/Tasks/Details" asp-route-id="@item.Id">@item.Key · @item.Title</a></td>
+                                        <td>@Kanban.Pages.Tasks.TaskPage.StatusLabel(item.Status)</td>
+                                        <td>
+                                            @if (Model.EditableTaskIds.Contains(item.Id))
+                                            {
+                                                <div class="site-actions">
+                                                    <a asp-page="/Tasks/Edit" asp-route-id="@item.Id">Редактировать</a>
+                                                    <a asp-page="/Tasks/Delete" asp-route-id="@item.Id">Удалить</a>
+                                                </div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            }
+        </section>
+    }
+</section>

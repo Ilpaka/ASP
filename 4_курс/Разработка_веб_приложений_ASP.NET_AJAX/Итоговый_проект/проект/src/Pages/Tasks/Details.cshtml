@@ -1,0 +1,24 @@
+@page "{id}"
+@model Kanban.Pages.Tasks.DetailsModel
+@{
+    ViewData["Title"] = Model.Item.Title;
+}
+<section class="site-panel">
+    <a class="site-link" asp-page="/Boards">Все проекты и задачи</a>
+    <h1>@Model.Item.Key · @Model.Item.Title</h1>
+    <dl class="site-details">
+        <dt>Проект</dt><dd>@Model.Item.Board.Project.Name</dd>
+        <dt>Доска</dt><dd><a asp-page="/Board" asp-route-id="@Model.Item.BoardId">@Model.Item.Board.Name</a></dd>
+        <dt>Статус</dt><dd>@Kanban.Pages.Tasks.TaskPage.StatusLabel(Model.Item.Status)</dd>
+        <dt>Автор</dt><dd>@Model.Item.Creator.Name</dd>
+    </dl>
+    <h2>Описание</h2>
+    <p class="site-task-description">@(string.IsNullOrWhiteSpace(Model.Item.Description) ? "Описание отсутствует." : Model.Item.Description)</p>
+    @if (Model.CanEdit && Model.Item.Sprint?.Status != "closed")
+    {
+        <div class="site-actions">
+            <a class="site-button" asp-page="/Tasks/Edit" asp-route-id="@Model.Item.Id">Редактировать</a>
+            <a class="site-button site-button-secondary" asp-page="/Tasks/Delete" asp-route-id="@Model.Item.Id">Удалить</a>
+        </div>
+    }
+</section>

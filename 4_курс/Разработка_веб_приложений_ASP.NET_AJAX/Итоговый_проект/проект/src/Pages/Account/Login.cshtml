@@ -1,0 +1,19 @@
+@page
+@model Kanban.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Вход";
+}
+<section class="site-panel site-panel-narrow">
+    <h1>Вход в Трек</h1>
+    <form method="post" class="site-form" asp-page="/Account/Login" asp-route-returnUrl="@Model.ReturnUrl">
+        <div asp-validation-summary="ModelOnly"></div>
+        <label asp-for="Input.Login"></label>
+        <input asp-for="Input.Login" autocomplete="username" />
+        <span asp-validation-for="Input.Login"></span>
+        <label asp-for="Input.Password"></label>
+        <input asp-for="Input.Password" autocomplete="current-password" />
+        <span asp-validation-for="Input.Password"></span>
+        <button class="site-button" type="submit">Войти</button>
+    </form>
+    <a class="site-link" asp-page="/Account/Register">Создать аккаунт</a>
+</section>

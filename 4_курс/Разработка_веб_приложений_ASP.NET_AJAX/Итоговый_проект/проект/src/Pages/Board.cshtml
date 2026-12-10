@@ -1,0 +1,88 @@
+@page "/Board/{id?}"
+@model Kanban.Pages.BoardModel
+@{
+    ViewData["Title"] = "Доска задач";
+}
+
+@section Header {
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="topbar">
+    <button class="icon-button mobile-nav" id="mobile-nav" type="button" aria-label="Меню проекта" aria-expanded="false" aria-controls="sidebar" data-icon="menu"></button>
+    <a class="brand" href="/Board" aria-label="Трек — рабочая область"><img src="/mark.svg" width="32" height="32" alt=""><span>Трек<span class="brand-period">.</span></span></a>
+    <div class="top-divider"></div>
+    <button type="button" id="projects-button" class="button button-quiet top-projects" aria-haspopup="dialog"><span>Проекты</span><span data-icon="chevronDown"></span></button>
+    <button type="button" id="create-task" class="button button-primary top-create" hidden><span data-icon="plus"></span><span>Создать задачу</span></button>
+    <div class="topbar-end">
+      <span class="connection" id="connection" role="status" aria-label="Подключение"><i></i><span id="connection-text">Подключение</span></span>
+      <details class="account" id="account" hidden>
+        <summary id="account-avatar" aria-label="Учётная запись"></summary>
+        <div class="account-menu">
+          <strong id="account-name"></strong>
+          <span id="account-username"></span>
+          <a class="button button-quiet" href="/Account/Profile"><span data-icon="user"></span>Мой профиль</a>
+          <a class="button button-quiet" href="/Boards"><span data-icon="board"></span>Все доски</a>
+          @if (User.IsInRole("Admin"))
+          {
+            <a class="button button-quiet" href="/Admin"><span data-icon="members"></span>Администрирование</a>
+          }
+          <button type="button" class="button button-quiet" id="logout"><span data-icon="logout"></span>Выйти</button>
+        </div>
+      </details>
+    </div>
+  </header>
+}
+
+@section Scripts {
+  <script src="~/vendor/signalr.min.js" asp-append-version="true" defer></script>
+  <script src="~/app.js" asp-append-version="true" defer></script>
+}
+
+
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar" aria-label="Навигация проекта">
+      <button class="project-switch" id="project-switch" type="button" aria-haspopup="dialog">
+        <span class="project-mark" data-icon="project"></span>
+        <span class="project-label"><strong id="sidebar-project">Проекты</strong><small>Проект</small></span>
+        <span data-icon="swap"></span>
+      </button>
+      <nav id="project-nav" hidden>
+        <div class="sidebar-caption">Работа</div>
+        <button type="button" data-view="board"><span data-icon="board"></span>Доска</button>
+        <button type="button" data-view="backlog"><span data-icon="backlog"></span>Бэклог</button>
+        <button type="button" data-view="sprints"><span data-icon="sprint"></span>Спринты</button>
+        <div class="sidebar-heading">
+          <div class="sidebar-caption">Доски проекта</div>
+          <button class="icon-button small-icon" id="new-board" type="button" aria-label="Создать доску" data-icon="plus" hidden></button>
+        </div>
+        <div id="board-nav"></div>
+      </nav>
+      <div class="sidebar-footer" id="sidebar-footer" hidden>
+        <span data-icon="project"></span><span>Ключ проекта</span><strong id="project-key"></strong>
+      </div>
+    </aside>
+
+    <main id="main" tabindex="-1" data-board="@Model.BoardId">
+      <div id="workspace-header" hidden>
+        <div class="crumbs" id="crumbs"></div>
+        <div class="page-heading" id="page-heading"></div>
+        <div class="toolbar" id="toolbar" hidden>
+          <label class="search-field"><span data-icon="search"></span><input id="task-search" type="search" placeholder="Поиск по задачам" aria-label="Поиск по задачам"></label>
+          <label class="filter-field"><span data-icon="user"></span><select id="task-assignee" aria-label="Исполнитель"></select></label>
+          <label class="filter-field"><span data-icon="priority"></span><select id="task-priority" aria-label="Приоритет"></select></label>
+          <button type="button" class="button button-quiet" id="reset-filters" hidden>Сбросить</button>
+        </div>
+      </div>
+      <div id="main-content"><div class="empty-state" aria-live="polite">Загрузка рабочей области…</div></div>
+    </main>
+  </div>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-frame">
+      <header class="dialog-header">
+        <div><p class="dialog-meta" id="dialog-meta" hidden></p><h2 id="dialog-title"></h2></div>
+        <button type="button" id="dialog-close" class="icon-button" aria-label="Закрыть" data-icon="close"></button>
+      </header>
+      <div id="dialog-body"></div>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>

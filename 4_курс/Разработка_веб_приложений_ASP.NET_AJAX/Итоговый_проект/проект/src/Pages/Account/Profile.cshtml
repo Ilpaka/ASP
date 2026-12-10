@@ -1,0 +1,14 @@
+@page
+@model Kanban.Pages.Account.ProfileModel
+@{
+    ViewData["Title"] = "Профиль";
+}
+<section class="site-panel">
+    <h1>Профиль</h1>
+    <dl class="site-details">
+        <dt>Имя</dt><dd>@Model.Account.Name</dd>
+        <dt>Логин</dt><dd>@Model.Account.UserName</dd>
+        <dt>Электронная почта</dt><dd>@Model.Account.Email</dd>
+        <dt>Роль</dt><dd>@string.Join(", ", Model.Roles)</dd>
+    </dl>
+</section>

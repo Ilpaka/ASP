@@ -1,0 +1,25 @@
+@page "{id}"
+@model Kanban.Pages.Tasks.EditModel
+@{
+    ViewData["Title"] = "Редактирование задачи";
+}
+<section class="site-panel site-panel-narrow">
+    <a class="site-link" asp-page="/Tasks/Details" asp-route-id="@Model.Item.Id">Вернуться к задаче</a>
+    <h1>Редактирование @Model.Item.Key</h1>
+    <form method="post" class="site-form" asp-page="/Tasks/Edit" asp-route-id="@Model.Item.Id">
+        <div asp-validation-summary="All"></div>
+        @if (Model.CanSubmit)
+        {
+            <input asp-for="Input.Version" type="hidden" />
+            <label asp-for="Input.Title"></label>
+            <input asp-for="Input.Title" />
+            <label asp-for="Input.Description"></label>
+            <textarea asp-for="Input.Description" rows="7"></textarea>
+            <button type="submit" class="site-button">Сохранить</button>
+        }
+    </form>
+    @if (Model.CanReload)
+    {
+        <a class="site-button site-button-secondary" asp-page="/Tasks/Edit" asp-route-id="@Model.Item.Id">Загрузить текущую версию</a>
+    }
+</section>

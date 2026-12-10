@@ -1,0 +1,20 @@
+@page
+@{
+    ViewData["Title"] = "Главная";
+}
+<section class="site-home">
+    <h1>Канбан для командной работы</h1>
+    <p>Планируйте спринты, ведите задачи и отслеживайте изменения на общей доске.</p>
+    <div class="site-actions">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a class="site-button" asp-page="/Board">Открыть доску</a>
+            <a class="site-button site-button-secondary" asp-page="/Boards">Весь список задач</a>
+        }
+        else
+        {
+            <a class="site-button" asp-page="/Account/Login">Войти</a>
+            <a class="site-button site-button-secondary" asp-page="/Account/Register">Создать аккаунт</a>
+        }
+    </div>
+</section>
